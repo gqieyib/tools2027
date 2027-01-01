@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>2027 人生登机牌 · 领取你的年度剧本</title>
+<style>
+  :root {
+    --paper: #f4efe6;
+    --ticket: #fffdf9;
+    --ink: #1a1918;
+    --muted: #7a736b;
+    --vermilion: #d64028;
+    --cobalt: #1f4e8c;
+    --line: #ded5c8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Songti SC", "Microsoft YaHei", sans-serif;
+    background: var(--paper);
+    background-image: radial-gradient(#dfd6c7 1px, transparent 1px);
+    background-size: 18px 18px;
+    color: var(--ink);
+    padding: 20px 14px 56px;
+  }
+  .wrap { max-width: 460px; margin: 0 auto; }
+
+  /* 顶部杂志报头 */
+  .masthead {
+    border-top: 3px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    padding: 12px 0;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .masthead .brand { font-size: 13px; font-weight: 800; letter-spacing: 2px; }
+  .masthead .issue { font-size: 12px; color: var(--muted); font-family: monospace; }
+
+  .headline { margin: 0 0 6px; font-size: 28px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.2; }
+  .subhead { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+
+  /* 票根主容器 */
+  .ticket {
+    background: var(--ticket);
+    border: 1.5px solid var(--ink);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 6px 6px 0 var(--ink);
+    margin-bottom: 18px;
+  }
+  .ticket-top {
+    background: var(--ink);
+    color: var(--ticket);
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    font-family: monospace;
+  }
+  .ticket-body { padding: 20px 18px; }
+  .tear-line {
+    border-top: 2px dashed var(--line);
+    margin: 0 16px;
+    position: relative;
+  }
+  .tear-line::before, .tear-line::after {
+    content: ""; position: absolute; top: -11px; width: 20px; height: 20px;
+    background: var(--paper); border: 1.5px solid var(--ink); border-radius: 50%;
+  }
+  .tear-line::before { left: -28px; }
+  .tear-line::after { right: -28px; }
+
+  /* 题目样式 */
+  .step-meta { display: flex; justify-content: space-between; font-size: 12px; font-family: monospace; color: var(--muted); margin-bottom: 10px; }
+  .q-title { font-size: 18px; font-weight: 800; line-height: 1.45; margin: 0 0 16px; }
+  .opt {
+    width: 100%; text-align: left; background: #faf6ef; border: 1.5px solid var(--ink);
+    border-radius: 10px; padding: 13px 14px; margin-bottom: 10px;
+    font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer;
+    display: flex; align-items: center; gap: 10px; transition: transform 0.1s, background 0.15s;
+  }
+  .opt:active { transform: translate(2px, 2px); background: #efe7d9; }
+  .opt-idx {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff;
+    font-size: 11px; font-family: monospace; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* 结果票根 */
+  .hidden { display: none; }
+  .route {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+  }
+  .port { text-align: left; }
+  .port.right { text-align: right; }
+  .port .code { font-size: 26px; font-weight: 900; font-family: monospace; letter-spacing: 1px; }
+  .port .label { font-size: 11px; color: var(--muted); }
+  .arrow { font-size: 18px; color: var(--vermilion); font-weight: 900; }
+
+  .stamp {
+    position: absolute; top: 64px; right: 18px;
+    border: 2.5px solid var(--vermilion); color: var(--vermilion);
+    padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 900;
+    transform: rotate(-10deg); letter-spacing: 1px; opacity: 0.92;
+  }
+  .script-title { font-size: 28px; font-weight: 900; margin: 4px 0 6px; color: var(--ink); }
+  .script-quote { font-size: 13px; color: var(--cobalt); font-weight: 700; margin-bottom: 14px; }
+
+  .grid-meta {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    background: #faf6ef; padding: 12px; border-radius: 10px; border: 1px solid var(--line);
+    margin-bottom: 14px; font-size: 12px;
+  }
+  .grid-meta span { display: block; color: var(--muted); font-size: 11px; }
+  .grid-meta strong { font-size: 14px; color: var(--ink); }
+
+  .note-box { font-size: 13px; line-height: 1.65; color: #3d3935; margin-bottom: 10px; }
+  .note-box b { color: var(--vermilion); }
+
+  .barcode {
+    height: 36px; margin-top: 10px;
+    background: repeating-linear-gradient(90deg, #1a1918 0 3px, transparent 3px 6px, #1a1918 6px 8px, transparent 8px 13px, #1a1918 13px 17px, transparent 17px 20px);
+    opacity: 0.85;
+  }
+
+  .btn {
+    width: 100%; border: 1.5px solid var(--ink); border-radius: 12px; padding: 14px;
+    font-size: 15px; font-weight: 800; cursor: pointer; background: var(--vermilion); color: #fff;
+    box-shadow: 4px 4px 0 var(--ink); margin-bottom: 12px;
+  }
+  .btn-sub { background: var(--ticket); color: var(--ink); }
+  #posterCanvas { width: 100%; border-radius: 14px; border: 1.5px solid var(--ink); margin-bottom: 12px; display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <span class="brand">2027 LIFE BOARDING PASS</span>
+    <span class="issue">ISSUE NO. 2027.01</span>
+  </div>
+  <h1 class="headline">领取你的 2027 人生登机牌</h1>
+  <p class="subhead">6 道直觉题 · 签发你的年度隐藏剧本与专属票根海报</p>
+
+  <!-- 答题票根 -->
+  <div id="quizArea" class="ticket">
+    <div class="ticket-top">
+      <span>BOARDING CHECK-IN</span>
+      <span id="qStep">01 / 06</span>
+    </div>
+    <div class="ticket-body">
+      <div class="step-meta">
+        <span>FLIGHT: TO-2027</span>
+        <span id="qTag">INTUITION TEST</span>
+      </div>
+      <div class="q-title" id="qText"></div>
+      <div id="qOpts"></div>
+    </div>
+  </div>
+
+  <!-- 结果票根 -->
+  <div id="resArea" class="hidden">
+    <div class="ticket">
+      <div class="ticket-top">
+        <span>2027 BOARDING PASS</span>
+        <span id="rNo">NO.2027-0891</span>
+      </div>
+      <div class="stamp" id="rStamp">准予翻盘</div>
+      <div class="ticket-body">
+        <div class="route">
+          <div class="port"><div class="code">2026</div><div class="label">旧剧本终点</div></div>
+          <div class="arrow">✈ ━━━▸</div>
+          <div class="port right"><div class="code">2027</div><div class="label">丁未羊年新航线</div></div>
+        </div>
+        <div class="script-title" id="rTitle"></div>
+        <div class="script-quote" id="rQuote"></div>
+        <div class="grid-meta">
+          <div><span>2027 登机口 / 高光月</span><strong id="rMonths"></strong></div>
+          <div><span>头等舱幸运标签</span><strong id="rTag"></strong></div>
+        </div>
+        <div class="note-box"><b>主线剧情：</b><span id="rMain"></span></div>
+        <div class="note-box"><b>同行贵人：</b><span id="rHelper"></span></div>
+        <div class="note-box"><b>避坑提醒：</b><span id="rWarn"></span></div>
+      </div>
+      <div class="tear-line"></div>
+      <div class="ticket-body" style="padding-top:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-family:monospace;color:#7a736b;">
+          <span>CLASS: FIRST / 2027</span>
+          <span>STATUS: CONFIRMED</span>
+        </div>
+        <div class="barcode"></div>
+      </div>
+    </div>
+
+    <button class="btn" id="posterBtn">生成高清「2027 人生登机牌」晒图海报</button>
+    <canvas id="posterCanvas" width="750" height="1120"></canvas>
+    <button class="btn btn-sub" id="retryBtn">再签发一张（帮朋友也测测）</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: '登机前往 2027 前，你只允许托运一件行李，你会扔掉哪件旧包袱？',
+    opts: [
+      ['反复内耗、总怕别人不开心的旧习惯', 'calm'],
+      ['想了一百遍却迟迟没开始的拖延症', 'rise'],
+      ['耗费时间又没回报的无效社交', 'rich'],
+      ['安全但让人发腻的固定轨道', 'break']
+    ]
+  },
+  {
+    q: '如果 2027 年收到一笔意料之外的 5 万元奖金，你的第一反应是？',
+    opts: [
+      ['存进小金库或配置理财，底气比什么都重要', 'rich'],
+      ['直接投进自己想做的小项目或技能升级', 'rise'],
+      ['订张机票去海边或雪山彻底放空一周', 'calm'],
+      ['拿去解锁一个从没体验过的新身份', 'break']
+    ]
+  },
+  {
+    q: '新航线遇到气流（一个很难但回报极高的机会），你会？',
+    opts: [
+      ['系好安全带直接上，边飞边调航向', 'rise'],
+      ['先算清风险和底线，稳准狠出手', 'rich'],
+      ['看这件事会不会消耗健康和好心情', 'calm'],
+      ['拉上有趣的跨界搭子一起玩把大的', 'break']
+    ]
+  },
+  {
+    q: '2027 年底落地时，你最想听见别人怎么评价你？',
+    opts: [
+      ['“你怎么越来越松弛、越来越好看了”', 'calm'],
+      ['“你闷声搞钱干大事的样子真的酷”', 'rich'],
+      ['“你今年简直是逆风翻盘教科书”', 'rise'],
+      ['“你总能活出让人羡慕的新花样”', 'break']
+    ]
+  },
+  {
+    q: '选一张 2027 年你最想贴在桌面上的电影台词贴纸：',
+    opts: [
+      ['轻舟已过万重山', 'calm'],
+      ['今年不靠运气，靠自己造风', 'rise'],
+      ['低头赶路，账户和实力一起涨', 'rich'],
+      ['人生是旷野，不是轨道', 'break']
+    ]
+  },
+  {
+    q: '最后一步：选一枚印在 2027 登机牌上的专属红戳：',
+    opts: [
+      ['【准予暴富】', 'rich'],
+      ['【准予翻盘】', 'rise'],
+      ['【准予松弛】', 'calm'],
+      ['【准予破圈】', 'break']
+    ]
+  }
+];
+
+const RESULTS = {
+  rise: {
+    title: '逆风翻盘主角',
+    stamp: '准予翻盘',
+    tag: '破局者 · 执行力拉满',
+    quote: '“2027 年，你不再等风来，而是自己造风。”',
+    months: '3月 / 7月 / 11月',
+    main: '上半年果断止损或切换赛道，把精力聚焦在 1 个核心目标上，下半年迎来关键转折与集中兑现。',
+    helper: '比你年长 3–8 岁、愿意直接给你实战建议或资源的行动派前辈。',
+    warn: '别同时开太多摊子，2027 年打穿一件事就足以赢过 90% 的人。'
+  },
+  rich: {
+    title: '闷声搞钱实干家',
+    stamp: '准予暴富',
+    tag: '清醒搞钱 · 稳进派',
+    quote: '“不声张、不内耗，2027 年存款和底气一起涨。”',
+    months: '4月 / 8月 / 12月',
+    main: '你对投入产出比极度清醒，2027 年能把零散技能或信息差沉淀为实实在在的现金流与加薪筹码。',
+    helper: '懂商业逻辑、执行靠谱、能和你互补分工的同频搭子。',
+    warn: '先上线拿到第一笔小正反馈，比在脑子里打磨完美方案重要 100 倍。'
+  },
+  calm: {
+    title: '松弛感大女主/大男主',
+    stamp: '准予松弛',
+    tag: '内核稳定 · 治愈系',
+    quote: '“允许一切发生，2027 年你把生活过成了理想的样子。”',
+    months: '2月 / 6月 / 10月',
+    main: '彻底卸载讨好型人格与精神内耗，把时间还给睡眠、健康、审美和真正爱你的人，好运反而顺流而来。',
+    helper: '情绪稳定、温柔真诚、能让你完全卸下防备的知心好友或伴侣。',
+    warn: '对消耗你情绪的人和事，温和而坚定地说“不”。'
+  },
+  break: {
+    title: '跨界破圈黑马',
+    stamp: '准予破圈',
+    tag: '灵感捕手 · 旷野派',
+    quote: '“人生是旷野，2027 年你会解锁意想不到的新身份。”',
+    months: '5月 / 9月 / 11月',
+    main: '今年你的好奇心与表达欲将带你闯入全新圈层，一次随手分享或跨界小尝试可能带来意外惊喜。',
+    helper: '审美在线、爱折腾、来自不同行业的新朋友。',
+    warn: '好点子出现时立刻落地最小版本，别让它只停留在备忘录里。'
+  }
+};
+
+let idx = 0;
+let scores = { rise: 0, rich: 0, calm: 0, break: 0 };
+let finalRes = null;
+let ticketNo = '';
+
+function renderQ() {
+  const item = QUESTIONS[idx];
+  document.getElementById('qStep').textContent = `0${idx+1} / 0${QUESTIONS.length}`;
+  document.getElementById('qText').textContent = item.q;
+  const box = document.getElementById('qOpts');
+  box.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  item.opts.forEach(([txt, key], i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = `<span class="opt-idx">${letters[i]}</span><span>${txt}</span>`;
+    b.onclick = () => {
+      scores[key]++;
+      idx++;
+      if (idx < QUESTIONS.length) renderQ();
+      else showRes();
+    };
+    box.appendChild(b);
+  });
+}
+
+function showRes() {
+  const best = Object.entries(scores).sort((a,b) => b[1]-a[1])[0][0];
+  finalRes = RESULTS[best];
+  ticketNo = 'NO.2027-' + String(Math.floor(1000 + Math.random() * 8999));
+  document.getElementById('rNo').textContent = ticketNo;
+  document.getElementById('rStamp').textContent = finalRes.stamp;
+  document.getElementById('rTitle').textContent = finalRes.title;
+  document.getElementById('rQuote').textContent = finalRes.quote;
+  document.getElementById('rMonths').textContent = finalRes.months;
+  document.getElementById('rTag').textContent = finalRes.tag;
+  document.getElementById('rMain').textContent = finalRes.main;
+  document.getElementById('rHelper').textContent = finalRes.helper;
+  document.getElementById('rWarn').textContent = finalRes.warn;
+  document.getElementById('quizArea').classList.add('hidden');
+  document.getElementById('resArea').classList.remove('hidden');
+  document.getElementById('posterCanvas').style.display = 'none';
+}
+
+document.getElementById('retryBtn').onclick = () => {
+  idx = 0; scores = { rise:0, rich:0, calm:0, break:0 };
+  document.getElementById('resArea').classList.add('hidden');
+  document.getElementById('quizArea').classList.remove('hidden');
+  renderQ();
+};
+
+document.getElementById('posterBtn').onclick = () => {
+  const c = document.getElementById('posterCanvas');
+  const ctx = c.getContext('2d');
+  c.style.display = 'block';
+
+  ctx.fillStyle = '#f4efe6';
+  ctx.fillRect(0, 0, 750, 1120);
+
+  // 黑色硬阴影 + 票根卡片
+  ctx.fillStyle = '#1a1918';
+  ctx.fillRect(58, 58, 650, 1004);
+  ctx.fillStyle = '#fffdf9';
+  ctx.fillRect(46, 46, 650, 1004);
+  ctx.strokeStyle = '#1a1918';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(46, 46, 650, 1004);
+
+  // 黑底顶栏
+  ctx.fillStyle = '#1a1918';
+  ctx.fillRect(46, 46, 650, 72);
+  ctx.fillStyle = '#fffdf9';
+  ctx.font = 'bold 24px monospace';
+  ctx.fillText('2027 LIFE BOARDING PASS', 76, 90);
+  ctx.textAlign = 'right';
+  ctx.fillText(ticketNo, 666, 90);
+
+  // 航线
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#1a1918';
+  ctx.font = 'bold 54px monospace';
+  ctx.fillText('2026', 80, 200);
+  ctx.fillStyle = '#d64028';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText('✈ ━━━▸', 280, 195);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#1a1918';
+  ctx.font = 'bold 54px monospace';
+  ctx.fillText('2027', 660, 200);
+
+  // 剧本大字
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#1a1918';
+  ctx.font = 'bold 52px sans-serif';
+  ctx.fillText(finalRes.title, 80, 300);
+
+  // 红色印章
+  ctx.save();
+  ctx.translate(565, 275);
+  ctx.rotate(-0.16);
+  ctx.strokeStyle = '#d64028';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(-72, -26, 144, 52);
+  ctx.fillStyle = '#d64028';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(finalRes.stamp, 0, 9);
+  ctx.restore();
+
+  ctx.fillStyle = '#1f4e8c';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText(finalRes.quote, 80, 355);
+
+  // 信息块
+  ctx.fillStyle = '#faf6ef';
+  ctx.fillRect(80, 395, 582, 100);
+  ctx.strokeStyle = '#ded5c8';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(80, 395, 582, 100);
+  ctx.fillStyle = '#7a736b';
+  ctx.font = '20px sans-serif';
+  ctx.fillText('高光月份', 105, 430);
+  ctx.fillText('专属标签', 385, 430);
+  ctx.fillStyle = '#1a1918';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(finalRes.months, 105, 472);
+  ctx.fillText(finalRes.tag, 385, 472);
+
+  // 三段正文
+  const paras = [
+    ['主线剧情：', finalRes.main],
+    ['同行贵人：', finalRes.helper],
+    ['避坑提醒：', finalRes.warn]
+  ];
+  let py = 550;
+  paras.forEach(([k, v]) => {
+    ctx.fillStyle = '#d64028';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(k, 80, py);
+    ctx.fillStyle = '#2d2a27';
+    ctx.font = '22px sans-serif';
+    let line = '', ly = py + 36;
+    for (let ch of v) {
+      if (ctx.measureText(line + ch).width > 560) {
+        ctx.fillText(line, 80, ly); line = ch; ly += 32;
+      } else line += ch;
+    }
+    ctx.fillText(line, 80, ly);
+    py = ly + 46;
+  });
+
+  // 虚线撕边
+  ctx.setLineDash([10, 8]);
+  ctx.strokeStyle = '#c8bfb2';
+  ctx.beginPath(); ctx.moveTo(70, 910); ctx.lineTo(670, 910); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 条形码
+  let bx = 80;
+  ctx.fillStyle = '#1a1918';
+  for (let i = 0; i < 64; i++) {
+    const bw = (i % 3 === 0) ? 5 : (i % 2 === 0 ? 2 : 3);
+    ctx.fillRect(bx, 938, bw, 56);
+    bx += bw + ((i % 4 === 0) ? 6 : 4);
+    if (bx > 650) break;
+  }
+  ctx.fillStyle = '#7a736b';
+  ctx.font = '18px monospace';
+  ctx.fillText('2027 BOARDING PASS · 长按保存晒出你的年度登机牌', 80, 1025);
+};
+
+renderQ();
+</script>
+</body>
+</html>

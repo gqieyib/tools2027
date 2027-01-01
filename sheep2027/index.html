@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>2027 丁未羊年 · 你的年度运势与关键词</title>
+<style>
+  :root {
+    --bg: #fdf8f2;
+    --card: #ffffff;
+    --red: #b83b3b;
+    --red-dark: #8e2424;
+    --gold: #c9964c;
+    --gold-soft: #fdf3e1;
+    --text: #3a2d28;
+    --muted: #8a7870;
+    --border: #eedfd0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 18px 14px 48px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .hero {
+    background: linear-gradient(145deg, #9e2a2b 0%, #c44536 100%);
+    color: #fff8ee;
+    border-radius: 22px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(158, 42, 43, 0.22);
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero .badge {
+    display: inline-block;
+    background: rgba(255, 243, 214, 0.2);
+    border: 1px solid rgba(255, 243, 214, 0.45);
+    color: #ffe8b6;
+    font-size: 12px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0; font-size: 24px; letter-spacing: 1px; }
+  .hero p { margin: 8px 0 0; font-size: 13px; color: rgba(255,248,238,0.88); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(120, 80, 50, 0.05);
+  }
+  .q-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; color: var(--red-dark); }
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; background: #fffcf9; color: var(--text); outline: none;
+  }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt {
+    border: 1.5px solid var(--border); background: #fffcf9; border-radius: 12px;
+    padding: 10px 10px; font-size: 13px; font-weight: 500; text-align: center;
+    cursor: pointer; transition: all 0.15s; color: var(--text);
+  }
+  .opt.active {
+    border-color: var(--red); background: #fff2f0; color: var(--red-dark); font-weight: 700;
+  }
+  .btn {
+    width: 100%; border: none; border-radius: 14px; padding: 14px;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(90deg, var(--red), #d65a47); color: #fff;
+    box-shadow: 0 6px 16px rgba(184, 59, 59, 0.25);
+  }
+  .btn-gold {
+    background: linear-gradient(90deg, #c9964c, #dfb46b); color: #fff;
+    box-shadow: 0 6px 16px rgba(201, 150, 76, 0.25); margin-top: 10px;
+  }
+  .btn-outline {
+    background: #fff; color: var(--red-dark); border: 1.5px solid var(--red);
+    box-shadow: none; margin-top: 10px;
+  }
+
+  /* Result */
+  .hidden { display: none; }
+  .sign-box {
+    background: linear-gradient(180deg, #fffdf9 0%, #fdf3e1 100%);
+    border: 2px solid #e6c796;
+    border-radius: 18px;
+    padding: 20px 16px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .sign-level {
+    display: inline-block; background: var(--red); color: #ffe8b6;
+    font-size: 13px; font-weight: 700; padding: 3px 14px; border-radius: 999px;
+  }
+  .sign-kw { font-size: 30px; font-weight: 800; color: var(--red-dark); margin: 10px 0 6px; letter-spacing: 2px; }
+  .sign-sub { font-size: 14px; color: #7a5c3e; font-weight: 600; }
+
+  .bar-item { margin-bottom: 10px; }
+  .bar-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .bar-track { height: 9px; background: #f3e6d8; border-radius: 999px; overflow: hidden; }
+  .bar-val { height: 100%; background: linear-gradient(90deg, var(--gold), var(--red)); border-radius: 999px; }
+
+  .desc-block { font-size: 14px; color: #4a3d38; background: #fffaf4; border-radius: 12px; padding: 12px; border: 1px solid #f2e4d5; margin-top: 10px; }
+  #posterCanvas { width: 100%; border-radius: 16px; border: 1px solid var(--border); margin-top: 12px; display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="badge">2027 丁未羊年 · 专属定制</span>
+    <h1>2027 年的你，会走什么运？</h1>
+    <p>30 秒生成你的羊年上上签、五维运势与专属晒图海报</p>
+  </div>
+
+  <!-- 问卷区 -->
+  <div id="formArea">
+    <div class="card">
+      <div class="q-title">第一步：填下你的专属印记</div>
+      <div class="input-row">
+        <div class="field">
+          <label>你的昵称 / 名字</label>
+          <input type="text" id="nickname" placeholder="例如：小羊" maxlength="10" />
+        </div>
+        <div class="field">
+          <label>你的出生月份</label>
+          <select id="birthMonth">
+            <option value="1">1 月</option><option value="2">2 月</option><option value="3">3 月</option>
+            <option value="4">4 月</option><option value="5">5 月</option><option value="6">6 月</option>
+            <option value="7">7 月</option><option value="8">8 月</option><option value="9">9 月</option>
+            <option value="10">10 月</option><option value="11">11 月</option><option value="12">12 月</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="q-title">第二步：2027 年你最想先接住哪件事？</div>
+      <div class="opts" data-q="wish">
+        <div class="opt active" data-v="0">搞钱暴富 · 存款翻倍</div>
+        <div class="opt" data-v="1">事业/学业 · 顺风上岸</div>
+        <div class="opt" data-v="2">双向奔赴 · 遇正缘</div>
+        <div class="opt" data-v="3">松弛健康 · 远离内耗</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="q-title">第三步：凭直觉选一个 2027 羊年幸运色</div>
+      <div class="opts" data-q="color">
+        <div class="opt active" data-v="0">赤霞红（破局）</div>
+        <div class="opt" data-v="1">鎏金杏（招财）</div>
+        <div class="opt" data-v="2">青岚绿（生长）</div>
+        <div class="opt" data-v="3">月白银（澄明）</div>
+      </div>
+    </div>
+
+    <button class="btn" id="startBtn">开启我的 2027 羊年运势签</button>
+  </div>
+
+  <!-- 结果区 -->
+  <div id="resultArea" class="hidden">
+    <div class="sign-box">
+      <span class="sign-level" id="rLevel">丁未羊年 · 上上签</span>
+      <div class="sign-kw" id="rKeyword">破局生金</div>
+      <div class="sign-sub" id="rSub">2027 年的你：厚积薄发，贵人临门</div>
+    </div>
+
+    <div class="card">
+      <div class="q-title" id="rUserTitle">你的 2027 五维运势图谱</div>
+      <div id="rBars"></div>
+      <div class="desc-block" id="rAdvice"></div>
+      <div class="desc-block" id="rLucky" style="margin-top:8px;font-weight:600;color:#8e2424;"></div>
+    </div>
+
+    <button class="btn btn-gold" id="posterBtn">生成专属 2027 羊年晒图海报</button>
+    <canvas id="posterCanvas" width="750" height="1100"></canvas>
+    <button class="btn btn-outline" id="retryBtn">重新测一次（给朋友也测测）</button>
+  </div>
+</div>
+
+<script>
+const ARCHETYPES = [
+  {
+    level: '丁未羊年 · 大吉上上签',
+    kw: '破局生金',
+    sub: '2027 年的你：副业开花，正财稳进',
+    scores: [92, 96, 84, 88, 91],
+    advice: '丁未年火土相生，你过去两年的积累将在 2027 年春夏迎来变现窗口。别再犹豫观望，上半年大胆迈出第一步，下半年会有意料之外的回报。',
+    lucky: '幸运月：4月 / 9月  ·  开运动作：先完成再完美，远离消耗你的人'
+  },
+  {
+    level: '丁未羊年 · 青云上上签',
+    kw: '乘风上岸',
+    sub: '2027 年的你：考运/升职开挂，一鸣惊人',
+    scores: [97, 86, 82, 90, 95],
+    advice: '2027 年你的专注力与执行力达到近年峰值。无论是关键考试、项目晋升还是跳槽转轨，都会遇到拉你一把的贵人，关键节点务必果断争取。',
+    lucky: '幸运月：3月 / 10月  ·  开运动作：定期复盘，把大目标拆成每天 3 件小事'
+  },
+  {
+    level: '丁未羊年 · 良缘上上签',
+    kw: '双向奔赴',
+    sub: '2027 年的你：人际回暖，满心欢喜',
+    scores: [87, 88, 98, 91, 93],
+    advice: '丁未羊年自带温柔治愈气场。2027 年你的社交磁场极佳，单身者容易在兴趣圈或旅途中遇见同频之人，有伴者感情升温，适合推进人生大事。',
+    lucky: '幸运月：5月 / 8月  ·  开运动作：多出门走走，把温柔留给值得的人'
+  },
+  {
+    level: '丁未羊年 · 顺遂上上签',
+    kw: '松弛丰盛',
+    sub: '2027 年的你：心态翻篇，事事顺心',
+    scores: [89, 90, 89, 98, 92],
+    advice: '2027 年对你而言是“卸载内耗”的一年。当你不再强求所有人的认可，好运反而接踵而至。身体状态和睡眠质量明显改善，小确幸不断。',
+    lucky: '幸运月：6月 / 11月  ·  开运动作：早睡半小时，每周留半天完全属于自己'
+  }
+];
+
+const picked = { wish: 0, color: 0 };
+document.querySelectorAll('.opts').forEach(box => {
+  const q = box.dataset.q;
+  box.querySelectorAll('.opt').forEach(o => {
+    o.onclick = () => {
+      box.querySelectorAll('.opt').forEach(x => x.classList.remove('active'));
+      o.classList.add('active');
+      picked[q] = Number(o.dataset.v);
+    };
+  });
+});
+
+let lastResult = null;
+
+document.getElementById('startBtn').onclick = () => {
+  const name = document.getElementById('nickname').value.trim() || '2027 追光人';
+  const month = Number(document.getElementById('birthMonth').value);
+  const idx = (picked.wish + (month + picked.color) % 2 * 0) % ARCHETYPES.length;
+  const base = ARCHETYPES[picked.wish];
+  const jitter = (month + picked.color) % 5;
+  const scores = base.scores.map((s, i) => Math.min(99, s - 2 + ((jitter + i) % 4)));
+
+  lastResult = { name, month, ...base, scores };
+
+  document.getElementById('rLevel').textContent = base.level;
+  document.getElementById('rKeyword').textContent = base.kw;
+  document.getElementById('rSub').textContent = base.sub;
+  document.getElementById('rUserTitle').textContent = `${name} 的 2027 羊年五维运势`;
+  document.getElementById('rAdvice').textContent = base.advice;
+  document.getElementById('rLucky').textContent = base.lucky;
+
+  const labels = ['事业 / 学业运', '搞钱 / 财运值', '感情 / 人缘运', '健康 / 松弛感', '贵人 / 机遇值'];
+  document.getElementById('rBars').innerHTML = labels.map((lb, i) => `
+    <div class="bar-item">
+      <div class="bar-top"><span>${lb}</span><strong>${scores[i]} 分</strong></div>
+      <div class="bar-track"><div class="bar-val" style="width:${scores[i]}%"></div></div>
+    </div>
+  `).join('');
+
+  document.getElementById('formArea').classList.add('hidden');
+  document.getElementById('resultArea').classList.remove('hidden');
+  document.getElementById('posterCanvas').style.display = 'none';
+};
+
+document.getElementById('retryBtn').onclick = () => {
+  document.getElementById('resultArea').classList.add('hidden');
+  document.getElementById('formArea').classList.remove('hidden');
+};
+
+document.getElementById('posterBtn').onclick = () => {
+  if (!lastResult) return;
+  const c = document.getElementById('posterCanvas');
+  const ctx = c.getContext('2d');
+  c.style.display = 'block';
+
+  // 背景
+  ctx.fillStyle = '#fdf8f2';
+  ctx.fillRect(0, 0, 750, 1100);
+  // 红色边框
+  ctx.strokeStyle = '#c44536';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(28, 28, 694, 1044);
+  ctx.strokeStyle = '#e6c796';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(40, 40, 670, 1020);
+
+  // 顶部红底签头
+  ctx.fillStyle = '#a82c2c';
+  ctx.fillRect(60, 65, 630, 185);
+  ctx.fillStyle = '#ffe8b6';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(lastResult.level, 375, 118);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 64px sans-serif';
+  ctx.fillText(lastResult.kw, 375, 200);
+
+  // 昵称与副标题
+  ctx.fillStyle = '#3a2d28';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText(`${lastResult.name} · 2027 丁未羊年专属签`, 375, 310);
+  ctx.fillStyle = '#8e2424';
+  ctx.font = '24px sans-serif';
+  ctx.fillText(lastResult.sub, 375, 355);
+
+  // 五维条形图
+  const labels = ['事业 / 学业', '搞钱 / 财运', '感情 / 人缘', '健康 / 松弛', '贵人 / 机遇'];
+  ctx.textAlign = 'left';
+  let y = 420;
+  labels.forEach((lb, i) => {
+    const val = lastResult.scores[i];
+    ctx.fillStyle = '#4a3d38';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(lb, 80, y);
+    ctx.fillStyle = '#f0e2d2';
+    ctx.fillRect(240, y - 20, 350, 22);
+    ctx.fillStyle = '#c44536';
+    ctx.fillRect(240, y - 20, Math.round(350 * val / 100), 22);
+    ctx.fillStyle = '#8e2424';
+    ctx.fillText(val + '分', 605, y);
+    y += 58;
+  });
+
+  // 批语换行
+  ctx.fillStyle = '#fffaf4';
+  ctx.fillRect(72, 720, 606, 210);
+  ctx.strokeStyle = '#e6c796';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(72, 720, 606, 210);
+  ctx.fillStyle = '#3a2d28';
+  ctx.font = '22px sans-serif';
+  const text = lastResult.advice;
+  let line = '', ly = 768;
+  for (let ch of text) {
+    if (ctx.measureText(line + ch).width > 550) {
+      ctx.fillText(line, 100, ly);
+      line = ch; ly += 36;
+    } else line += ch;
+  }
+  ctx.fillText(line, 100, ly);
+
+  ctx.fillStyle = '#8e2424';
+  ctx.font = 'bold 21px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(lastResult.lucky, 375, 980);
+
+  ctx.fillStyle = '#8a7870';
+  ctx.font = '19px sans-serif';
+  ctx.fillText('2027 丁未羊年 · 长按保存发朋友圈接好运', 375, 1035);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>2027 备婚互动清单与预算分工器</title>
+<style>
+  :root {
+    --bg: #fdfaf7;
+    --card: #ffffff;
+    --primary: #c87d7d;
+    --primary-dark: #a85f5f;
+    --primary-soft: #f9ecec;
+    --accent: #d4a373;
+    --text: #3d3532;
+    --muted: #8c7f7a;
+    --border: #efe6e1;
+    --ok: #5c9e72;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --bride: #d96b8a;
+    --groom: #5b84b1;
+    --both: #8b73b8;
+    --radius: 14px;
+    --shadow: 0 4px 16px rgba(130, 90, 80, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 84px;
+  }
+  .app { max-width: 520px; margin: 0 auto; padding: 16px 14px; }
+
+  /* Header */
+  .hero {
+    background: linear-gradient(135deg, #fff5f5 0%, #fdf2e9 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .hero h1 { margin: 0; font-size: 19px; color: var(--primary-dark); letter-spacing: 0.5px; }
+  .countdown-badge {
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .hero-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .field {
+    background: rgba(255,255,255,0.85);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+  }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .field input {
+    width: 100%; border: none; background: transparent;
+    font-size: 14px; font-weight: 600; color: var(--text); outline: none;
+  }
+
+  /* Progress */
+  .progress-wrap { margin-top: 14px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .progress-meta strong { color: var(--primary-dark); font-size: 13px; }
+  .bar-bg { height: 9px; background: #f0e4e0; border-radius: 999px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 999px; transition: width 0.3s ease;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+    background: #f3eae6;
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .tab-btn {
+    border: none; background: transparent; padding: 9px 6px;
+    border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active { background: #fff; color: var(--primary-dark); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+  /* Filter Chips */
+  .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    white-space: nowrap; cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Stage Card */
+  .stage-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .stage-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; background: #fcf8f6; border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .stage-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .stage-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .stage-stat { font-size: 12px; font-weight: 600; color: var(--primary-dark); }
+
+  .task-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 11px 14px; border-bottom: 1px solid #f7f0ed;
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-item.done .task-name { text-decoration: line-through; color: #b5aba7; }
+  .chk {
+    width: 20px; height: 20px; border-radius: 6px; border: 2px solid #d9c9c3;
+    flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; background: #fff; transition: all 0.15s;
+  }
+  .task-item.done .chk { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .task-body { flex: 1; min-width: 0; }
+  .task-name { font-size: 14px; font-weight: 500; word-break: break-word; }
+  .task-tags { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; align-items: center; }
+  .role-tag {
+    font-size: 11px; padding: 1px 7px; border-radius: 999px; font-weight: 600;
+  }
+  .role-bride { background: #fce7ee; color: var(--bride); }
+  .role-groom { background: #e8f0f8; color: var(--groom); }
+  .role-both { background: #f0ebf8; color: var(--both); }
+  .tip-text { font-size: 11px; color: var(--muted); }
+  .del-btn {
+    border: none; background: transparent; color: #ccc; font-size: 15px; cursor: pointer; padding: 2px 4px;
+  }
+  .del-btn:hover { color: var(--danger); }
+
+  /* Budget Summary */
+  .budget-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .b-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 10px; text-align: center; box-shadow: var(--shadow);
+  }
+  .b-label { font-size: 11px; color: var(--muted); }
+  .b-val { font-size: 16px; font-weight: 700; margin-top: 3px; color: var(--text); }
+  .b-val.ok { color: var(--ok); }
+  .b-val.danger { color: var(--danger); }
+
+  .budget-row {
+    display: grid; grid-template-columns: 1.3fr 0.9fr 0.9fr; gap: 8px; align-items: center;
+    padding: 10px 12px; border-bottom: 1px solid #f7f0ed; font-size: 13px;
+  }
+  .budget-row.head { background: #fcf8f6; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .budget-row input {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 7px; font-size: 13px; text-align: right; background: #fff;
+  }
+  .budget-cat { font-weight: 600; }
+  .budget-diff { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .budget-diff.over { color: var(--danger); font-weight: 600; }
+
+  /* Add Box */
+  .add-box {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .add-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .add-row input, .add-row select {
+    border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+    font-size: 13px; background: #fff; outline: none;
+  }
+  .add-row input { flex: 1; }
+  .btn {
+    border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-outline { background: #fff; color: var(--primary-dark); border: 1px solid var(--primary); }
+  .btn-block { width: 100%; }
+
+  /* Export Panel */
+  .export-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px;
+  }
+  .export-card h3 { margin: 0 0 6px; font-size: 15px; color: var(--primary-dark); }
+  .export-card p { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+  .export-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #posterCanvas { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 12px; display: none; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: rgba(61, 53, 50, 0.92); color: #fff; padding: 9px 16px;
+    border-radius: 999px; font-size: 13px; z-index: 99; display: none;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶部总览卡片 -->
+  <div class="hero">
+    <div class="hero-top">
+      <h1>2027 备婚互动清单</h1>
+      <span class="countdown-badge" id="countdownBadge">距婚期 -- 天</span>
+    </div>
+    <div class="hero-inputs">
+      <div class="field">
+        <label>婚礼日期（自动倒推时间线）</label>
+        <input type="date" id="weddingDate" value="2027-10-01" />
+      </div>
+      <div class="field">
+        <label>婚礼总预算（元）</label>
+        <input type="number" id="totalBudgetInput" value="120000" step="1000" />
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span>总体备婚进度（离线自动保存）</span>
+        <strong id="progressText">0 / 68 项（0%）</strong>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
+    </div>
+  </div>
+
+  <!-- 主功能切换 -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="checklist">📋 分工清单</button>
+    <button class="tab-btn" data-tab="budget">💰 预算核算</button>
+    <button class="tab-btn" data-tab="export">📤 导出与分享</button>
+  </div>
+
+  <!-- Tab 1: 分工清单 -->
+  <div id="tab-checklist">
+    <div class="chips" id="roleChips">
+      <button class="chip active" data-role="all">全部任务</button>
+      <button class="chip" data-role="bride">👰 新娘负责</button>
+      <button class="chip" data-role="groom">🤵 新郎负责</button>
+      <button class="chip" data-role="both">💑 双方共同</button>
+      <button class="chip" data-role="todo">⏳ 仅看未完成</button>
+    </div>
+
+    <div class="add-box">
+      <div class="add-row">
+        <input type="text" id="newTaskName" placeholder="新增自定义备婚事项，例如：订伴手礼喜糖..." />
+      </div>
+      <div class="add-row" style="margin-bottom:0;">
+        <select id="newTaskStage">
+          <option value="0">婚前 9-12 个月</option>
+          <option value="1">婚前 6-8 个月</option>
+          <option value="2">婚前 3-5 个月</option>
+          <option value="3">婚前 1-2 个月</option>
+          <option value="4">婚前 1-2 周</option>
+          <option value="5">婚礼前 1-3 天</option>
+        </select>
+        <select id="newTaskRole">
+          <option value="both">双方共同</option>
+          <option value="bride">新娘负责</option>
+          <option value="groom">新郎负责</option>
+        </select>
+        <button class="btn btn-primary" id="addTaskBtn">添加</button>
+      </div>
+    </div>
+
+    <div id="stageList"></div>
+  </div>
+
+  <!-- Tab 2: 预算核算 -->
+  <div id="tab-budget" class="hidden">
+    <div class="budget-grid">
+      <div class="b-card">
+        <div class="b-label">计划总预算</div>
+        <div class="b-val" id="bTotal">¥120,000</div>
+      </div>
+      <div class="b-card">
+        <div class="b-label">已花费合计</div>
+        <div class="b-val" id="bSpent">¥0</div>
+      </div>
+      <div class="b-card">
+        <div class="b-label" id="bRemainLabel">剩余可用</div>
+        <div class="b-val ok" id="bRemain">¥120,000</div>
+      </div>
+    </div>
+
+    <div class="stage-card">
+      <div class="budget-row head">
+        <div>消费项目</div>
+        <div style="text-align:right;">计划预算</div>
+        <div style="text-align:right;">实际花费</div>
+      </div>
+      <div id="budgetList"></div>
+    </div>
+  </div>
+
+  <!-- Tab 3: 导出与分享 -->
+  <div id="tab-export" class="hidden">
+    <div class="export-card">
+      <h3>一键生成分工与预算长图</h3>
+      <p>生成清晰汇总卡片，长按图片即可保存到相册，直接发给另一半或双方父母核对进度。</p>
+      <div class="export-actions">
+        <button class="btn btn-primary" id="genPosterBtn">🖼️ 生成汇总长图</button>
+        <button class="btn btn-outline" id="exportCsvBtn">📊 导出 Excel(CSV)</button>
+      </div>
+      <canvas id="posterCanvas" width="750" height="1080"></canvas>
+    </div>
+
+    <div class="export-card">
+      <h3>数据管理</h3>
+      <p>所有勾选和预算仅保存在当前手机浏览器本地，绝不上传服务器。如需重新开始可点击重置。</p>
+      <button class="btn btn-outline btn-block" id="resetBtn">↺ 恢复默认初始清单</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'wedding_2027_mvp_v1';
+
+const STAGES = [
+  { id: 0, title: '阶段一：婚前 9–12 个月（定大框架）', offsetDays: 270 },
+  { id: 1, title: '阶段二：婚前 6–8 个月（锁核心团队）', offsetDays: 180 },
+  { id: 2, title: '阶段三：婚前 3–5 个月（定礼服与婚品）', offsetDays: 90 },
+  { id: 3, title: '阶段四：婚前 1–2 个月（控细节与宾客）', offsetDays: 35 },
+  { id: 4, title: '阶段五：婚前 1–2 周（彩排与收尾）', offsetDays: 10 },
+  { id: 5, title: '阶段六：婚礼前 1–3 天（最后核查）', offsetDays: 2 }
+];
+
+const DEFAULT_TASKS = [
+  // 阶段0
+  [0,'双方父母见面商议婚期、习俗与彩礼嫁妆','both','建议提前列好核心诉求'],
+  [0,'确定婚礼总预算及双方出资比例','both','避免后期超支产生分歧'],
+  [0,'初步统计双方宾客名单与预估桌数','both','决定选酒店的厅大小'],
+  [0,'确定婚礼形式（酒店/草坪/中式/极简）','both',''],
+  [0,'考察并预订婚宴酒店（确认无柱/层高/停车）','both','好日子需提前1年锁档'],
+  [0,'预订婚礼策划/婚庆公司并签明细合同','both','明确增项收费标准'],
+  [0,'预订四大金刚：主持人（司仪）','both','看现场实拍视频'],
+  [0,'预订四大金刚：化妆师（含试妆条款）','bride','重点看底妆与审美'],
+  [0,'预订四大金刚：摄影师（单机/双机）','both','确认精修张数与交片期'],
+  [0,'预订四大金刚：摄像师（预告/全程）','both',''],
+  [0,'预约领证日期与准备领证穿搭/跟拍','both',''],
+  [0,'开始皮肤管理与身材管理计划','bride',''],
+  // 阶段1
+  [1,'确定婚纱照拍摄机构并预订档期','both','避开隐形消费'],
+  [1,'拍摄婚纱照并完成选片、修图反馈','both','留足精修和相框制作时间'],
+  [1,'挑选并购买对戒与钻戒','both','注意戒圈改号周期'],
+  [1,'挑选并购买三金/五金首饰','groom',''],
+  [1,'确定伴郎团人选并提前通知档期','groom',''],
+  [1,'确定伴娘团人选并提前通知档期','bride',''],
+  [1,'与策划师沟通婚礼主题色与现场布置初稿','both',''],
+  [1,'确定新房软装与婚房布置方向','groom',''],
+  [1,'挑选蜜月目的地并查看机酒签证','both',''],
+  [1,'预订婚礼当天婚车车队（头车+跟车）','groom','确认超时费与路线'],
+  // 阶段2
+  [2,'试穿并预订出门纱/主纱/敬酒服/晨袍','bride','确认修改尺寸时间'],
+  [2,'定制或购买新郎西装、衬衫、领结、皮鞋','groom',''],
+  [2,'为双方父母准备婚礼当天礼服与配饰','both',''],
+  [2,'选购新娘婚鞋（高跟+平底备用）与隐形内衣','bride','提前在家穿软防磨脚'],
+  [2,'确定伴娘服与伴郎服尺码并下单','both',''],
+  [2,'选购喜糖、伴手礼盒及定制包装','bride','先买样品试吃再大批量订'],
+  [2,'确定喜酒、喜烟、饮料采购渠道与数量','groom','确认未拆封可退换'],
+  [2,'设计并制作电子请柬与纸质请柬','bride','核对日期、酒店定位'],
+  [2,'与化妆师完成婚礼前正式试妆','bride','拍照记录各套造型'],
+  [2,'挑选婚礼背景音乐歌单（迎宾/入场/敬酒）','both',''],
+  [2,'准备婚礼现场暖场视频与成长相册素材','both',''],
+  [2,'预约婚前体检','both',''],
+  // 阶段3
+  [3,'发出电子请柬与纸质请柬，统计最终出席人数','both',''],
+  [3,'确定婚礼当天总管、签到负责人、财务红包管家','groom','找靠谱细心的亲友'],
+  [3,'与司仪沟通婚礼流程、誓词方向与双方故事','both',''],
+  [3,'核对婚庆最终效果图、物料清单与搭建时间','both',''],
+  [3,'核对酒店最终菜单、试菜并确认酒水自带政策','groom',''],
+  [3,'采购婚房布置用品（喜字/拉花/气球/压床娃娃）','bride',''],
+  [3,'采购接亲游戏道具与堵门红包（大小面额）','bride',''],
+  [3,'准备婚礼当天新娘急救包（创可贴/别针/吸管/充电宝）','bride',''],
+  [3,'预订婚礼当天外地宾客住宿酒店与接送安排','groom',''],
+  [3,'确认婚礼当天工作人员（四大+车队）餐食安排','groom',''],
+  [3,'完成新郎新娘双方誓词初稿','both',''],
+  [3,'确认伴手礼与喜糖全部到货并抽检数量','bride',''],
+  // 阶段4
+  [4,'制作并核对最终宾客座位表与桌牌名单','both','避开敏感座位关系'],
+  [4,'向酒店提交最终确认桌数与备用桌数量','groom',''],
+  [4,'建“婚礼执行总群”，同步详细时间流程表给工作人员','both',''],
+  [4,'确认婚车行驶路线、集合时间与备用路线','groom',''],
+  [4,'去婚纱店最后一次试穿礼服并核对修改尺寸','bride',''],
+  [4,'完成美甲、美睫、染发/护发','bride',''],
+  [4,'新郎理发并修整仪容','groom','提前一周最自然'],
+  [4,'分装喜糖、伴手礼并按区域贴好标签','both',''],
+  [4,'去银行换取全新现金并分装好各类红包（改口/堵门/工作人员）','groom',''],
+  [4,'安排酒店现场彩排（灯光/音响/走位/音乐衔接）','both',''],
+  [4,'确认迎宾海报、水牌、相框等物料已送达','groom',''],
+  // 阶段5
+  [5,'布置婚房与贴喜字，检查房间整洁度','groom',''],
+  [5,'取回婚纱礼服、西装并熨烫挂好','both',''],
+  [5,'核对戒托、对戒、三金并交由专人妥善保管','groom',''],
+  [5,'核对所有红包清单并装袋标明用途','groom',''],
+  [5,'将烟酒饮料、喜糖、伴手礼提前运送至酒店指定库房','groom',''],
+  [5,'提醒四大金刚、婚车司机、伴郎伴娘次日集合时间','both',''],
+  [5,'检查新娘急救包、充电宝、隐形眼镜、备用平底鞋','bride',''],
+  [5,'确认婚礼当天早餐与中餐外卖/点心预订','groom',''],
+  [5,'手机充饱电、设好多个闹钟，22:30前早点休息','both',''],
+  [5,'深呼吸，享受属于你们的完美一天！','both','']
+].map((t, idx) => ({ id: 't_' + idx, stage: t[0], name: t[1], role: t[2], tip: t[3], done: false }));
+
+const DEFAULT_BUDGET = [
+  { id: 'b1', name: '婚宴酒店与餐费', plan: 50000, actual: 0 },
+  { id: 'b2', name: '婚礼策划与现场布置', plan: 20000, actual: 0 },
+  { id: 'b3', name: '四大金刚（司仪/妆/摄/像）', plan: 15000, actual: 0 },
+  { id: 'b4', name: '婚纱礼服与西装婚鞋', plan: 8000, actual: 0 },
+  { id: 'b5', name: '婚纱照拍摄', plan: 8000, actual: 0 },
+  { id: 'b6', name: '烟酒饮料与喜糖伴手礼', plan: 9000, actual: 0 },
+  { id: 'b7', name: '婚车车队与外地住宿', plan: 5000, actual: 0 },
+  { id: 'b8', name: '婚品布置、红包与机动金', plan: 5000, actual: 0 }
+];
+
+let state = loadState();
+let currentRole = 'all';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    weddingDate: '2027-10-01',
+    totalBudget: 120000,
+    tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+    budget: JSON.parse(JSON.stringify(DEFAULT_BUDGET))
+  };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.style.display = 'none', 2000);
+}
+
+function formatMoney(n) {
+  return '¥' + Number(n || 0).toLocaleString('zh-CN');
+}
+
+function addDays(dateStr, offset) {
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d)) return '';
+  d.setDate(d.getDate() - offset);
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
+function renderHeader() {
+  document.getElementById('weddingDate').value = state.weddingDate;
+  document.getElementById('totalBudgetInput').value = state.totalBudget;
+
+  const target = new Date(state.weddingDate + 'T00:00:00');
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const diff = Math.ceil((target - now) / 86400000);
+  const badge = document.getElementById('countdownBadge');
+  badge.textContent = isNaN(diff) ? '请选婚期' : (diff >= 0 ? `距婚期 ${diff} 天` : `已完婚 ${-diff} 天`);
+
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t => t.done).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progressText').textContent = `${done} / ${total} 项（${pct}%）`;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function roleLabel(r) {
+  if (r === 'bride') return ['新娘负责', 'role-bride'];
+  if (r === 'groom') return ['新郎负责', 'role-groom'];
+  return ['双方共同', 'role-both'];
+}
+
+function renderTasks() {
+  const wrap = document.getElementById('stageList');
+  wrap.innerHTML = '';
+
+  STAGES.forEach(st => {
+    const items = state.tasks.filter(t => {
+      if (t.stage !== st.id) return false;
+      if (currentRole === 'todo') return !t.done;
+      if (currentRole !== 'all' && t.role !== currentRole) return false;
+      return true;
+    });
+    if (!items.length) return;
+
+    const doneCount = items.filter(t => t.done).length;
+    const card = document.createElement('div');
+    card.className = 'stage-card';
+
+    const targetMonth = addDays(state.weddingDate, st.offsetDays);
+    card.innerHTML = `
+      <div class="stage-head">
+        <div>
+          <div class="stage-title">${st.title}</div>
+          <div class="stage-sub">建议节点：${targetMonth || '按婚期倒推'} 前后</div>
+        </div>
+        <div class="stage-stat">${doneCount}/${items.length}</div>
+      </div>
+    `;
+
+    items.forEach(t => {
+      const [rl, rc] = roleLabel(t.role);
+      const row = document.createElement('div');
+      row.className = 'task-item' + (t.done ? ' done' : '');
+      row.innerHTML = `
+        <div class="chk">${t.done ? '✓' : ''}</div>
+        <div class="task-body">
+          <div class="task-name">${t.name}</div>
+          <div class="task-tags">
+            <span class="role-tag ${rc}">${rl}</span>
+            ${t.tip ? `<span class="tip-text">${t.tip}</span>` : ''}
+          </div>
+        </div>
+        <button class="del-btn" title="删除">×</button>
+      `;
+      row.querySelector('.chk').onclick = () => {
+        t.done = !t.done;
+        saveState(); renderHeader(); renderTasks();
+      };
+      row.querySelector('.task-body').onclick = () => {
+        t.done = !t.done;
+        saveState(); renderHeader(); renderTasks();
+      };
+      row.querySelector('.del-btn').onclick = (e) => {
+        e.stopPropagation();
+        state.tasks = state.tasks.filter(x => x.id !== t.id);
+        saveState(); renderHeader(); renderTasks();
+      };
+      card.appendChild(row);
+    });
+    wrap.appendChild(card);
+  });
+
+  if (!wrap.children.length) {
+    wrap.innerHTML = '<div style="text-align:center;padding:36px 0;color:#8c7f7a;font-size:13px;">当前筛选下暂无事项 🎉</div>';
+  }
+}
+
+function renderBudget() {
+  const spent = state.budget.reduce((s, b) => s + Number(b.actual || 0), 0);
+  const remain = Number(state.totalBudget || 0) - spent;
+
+  document.getElementById('bTotal').textContent = formatMoney(state.totalBudget);
+  document.getElementById('bSpent').textContent = formatMoney(spent);
+  const rEl = document.getElementById('bRemain');
+  const rLabel = document.getElementById('bRemainLabel');
+  if (remain < 0) {
+    rLabel.textContent = '已超支金额';
+    rEl.textContent = formatMoney(-remain);
+    rEl.className = 'b-val danger';
+  } else {
+    rLabel.textContent = '剩余可用';
+    rEl.textContent = formatMoney(remain);
+    rEl.className = 'b-val ok';
+  }
+
+  const list = document.getElementById('budgetList');
+  list.innerHTML = '';
+  state.budget.forEach(b => {
+    const diff = Number(b.plan || 0) - Number(b.actual || 0);
+    const over = diff < 0;
+    const row = document.createElement('div');
+    row.className = 'budget-row';
+    row.innerHTML = `
+      <div>
+        <div class="budget-cat">${b.name}</div>
+        <div class="budget-diff ${over ? 'over' : ''}">${over ? '超支 ' + formatMoney(-diff) : '余 ' + formatMoney(diff)}</div>
+      </div>
+      <input type="number" value="${b.plan}" data-k="plan" />
+      <input type="number" value="${b.actual}" data-k="actual" />
+    `;
+    row.querySelectorAll('input').forEach(inp => {
+      inp.oninput = () => {
+        b[inp.dataset.k] = Number(inp.value || 0);
+        saveState();
+        renderBudgetSummaryOnly();
+        const d2 = Number(b.plan || 0) - Number(b.actual || 0);
+        const diffEl = row.querySelector('.budget-diff');
+        diffEl.textContent = d2 < 0 ? '超支 ' + formatMoney(-d2) : '余 ' + formatMoney(d2);
+        diffEl.className = 'budget-diff' + (d2 < 0 ? ' over' : '');
+      };
+    });
+    list.appendChild(row);
+  });
+}
+
+function renderBudgetSummaryOnly() {
+  const spent = state.budget.reduce((s, b) => s + Number(b.actual || 0), 0);
+  const remain = Number(state.totalBudget || 0) - spent;
+  document.getElementById('bTotal').textContent = formatMoney(state.totalBudget);
+  document.getElementById('bSpent').textContent = formatMoney(spent);
+  const rEl = document.getElementById('bRemain');
+  const rLabel = document.getElementById('bRemainLabel');
+  if (remain < 0) {
+    rLabel.textContent = '已超支金额';
+    rEl.textContent = formatMoney(-remain);
+    rEl.className = 'b-val danger';
+  } else {
+    rLabel.textContent = '剩余可用';
+    rEl.textContent = formatMoney(remain);
+    rEl.className = 'b-val ok';
+  }
+}
+
+// 事件绑定
+document.getElementById('weddingDate').onchange = (e) => {
+  state.weddingDate = e.target.value;
+  saveState(); renderHeader(); renderTasks();
+};
+document.getElementById('totalBudgetInput').oninput = (e) => {
+  state.totalBudget = Number(e.target.value || 0);
+  saveState(); renderBudget();
+};
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['checklist','budget','export'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+    });
+    if (btn.dataset.tab === 'budget') renderBudget();
+  };
+});
+
+document.querySelectorAll('#roleChips .chip').forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll('#roleChips .chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    currentRole = c.dataset.role;
+    renderTasks();
+  };
+});
+
+document.getElementById('addTaskBtn').onclick = () => {
+  const name = document.getElementById('newTaskName').value.trim();
+  if (!name) return showToast('请先输入事项名称');
+  state.tasks.unshift({
+    id: 't_' + Date.now(),
+    stage: Number(document.getElementById('newTaskStage').value),
+    name,
+    role: document.getElementById('newTaskRole').value,
+    tip: '自定义事项',
+    done: false
+  });
+  document.getElementById('newTaskName').value = '';
+  saveState(); renderHeader(); renderTasks();
+  showToast('已添加到备婚清单');
+};
+
+document.getElementById('exportCsvBtn').onclick = () => {
+  let csv = '\uFEFF阶段,事项名称,负责人,完成状态,备注\n';
+  state.tasks.forEach(t => {
+    const st = STAGES[t.stage]?.title || '';
+    const rl = roleLabel(t.role)[0];
+    csv += `"${st}","${t.name.replace(/"/g,'""')}","${rl}","${t.done?'已完成':'未完成'}","${t.tip||''}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `2027备婚分工清单_${state.weddingDate}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('已导出 CSV（可用 Excel/WPS 打开）');
+};
+
+document.getElementById('genPosterBtn').onclick = () => {
+  const canvas = document.getElementById('posterCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.style.display = 'block';
+
+  ctx.fillStyle = '#fdfaf7';
+  ctx.fillRect(0, 0, 750, 1080);
+  ctx.fillStyle = '#fff5f5';
+  ctx.fillRect(32, 32, 686, 220);
+  ctx.strokeStyle = '#efe6e1';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(32, 32, 686, 220);
+
+  ctx.fillStyle = '#a85f5f';
+  ctx.font = 'bold 38px sans-serif';
+  ctx.fillText('2027 备婚进度与分工汇总', 60, 100);
+
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t => t.done).length;
+  const spent = state.budget.reduce((s, b) => s + Number(b.actual || 0), 0);
+  const remain = Number(state.totalBudget || 0) - spent;
+
+  ctx.fillStyle = '#5c504c';
+  ctx.font = '24px sans-serif';
+  ctx.fillText(`婚期：${state.weddingDate}    已完成：${done} / ${total} 项（${Math.round(done/total*100)}%）`, 60, 155);
+  ctx.fillText(`总预算：${formatMoney(state.totalBudget)}   已花：${formatMoney(spent)}   剩余：${formatMoney(remain)}`, 60, 205);
+
+  const todoBride = state.tasks.filter(t => !t.done && t.role === 'bride').slice(0, 5);
+  const todoGroom = state.tasks.filter(t => !t.done && t.role === 'groom').slice(0, 5);
+  const todoBoth = state.tasks.filter(t => !t.done && t.role === 'both').slice(0, 5);
+
+  let y = 305;
+  const drawGroup = (title, color, arr) => {
+    ctx.fillStyle = color;
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(title, 50, y);
+    y += 38;
+    ctx.fillStyle = '#3d3532';
+    ctx.font = '22px sans-serif';
+    if (!arr.length) {
+      ctx.fillText('• 已全部完成 🎉', 66, y); y += 36;
+    } else {
+      arr.forEach(t => {
+        const txt = t.name.length > 26 ? t.name.slice(0, 26) + '…' : t.name;
+        ctx.fillText('□ ' + txt, 66, y);
+        y += 36;
+      });
+    }
+    y += 22;
+  };
+
+  drawGroup('👰 新娘待办（前 5 项）', '#d96b8a', todoBride);
+  drawGroup('🤵 新郎待办（前 5 项）', '#5b84b1', todoGroom);
+  drawGroup('💑 双方共同待办（前 5 项）', '#8b73b8', todoBoth);
+
+  ctx.fillStyle = '#8c7f7a';
+  ctx.font = '20px sans-serif';
+  ctx.fillText('由「2027 备婚互动清单」离线生成 · 长按保存图片发给另一半', 60, 1035);
+  showToast('汇总长图已生成，长按下方图片可保存');
+};
+
+document.getElementById('resetBtn').onclick = () => {
+  if (!confirm('确定恢复默认 68 项清单和初始预算吗？')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = loadState();
+  renderHeader(); renderTasks(); renderBudget();
+  showToast('已恢复默认初始数据');
+};
+
+renderHeader();
+renderTasks();
+renderBudget();
+</script>
+</body>
+</html>
